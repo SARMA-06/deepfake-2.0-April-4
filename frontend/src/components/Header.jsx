@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShieldCheck, Bell, ArrowLeft } from 'lucide-react';
+import { ShieldCheck, Bell, ArrowLeft, Activity, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { systemService } from '../services/api';
 
 const COUNTRIES = [
   'Afghanistan', 'Albania', 'Algeria', 'Andorra', 'Angola', 'Argentina', 'Armenia', 'Australia', 'Austria', 'Azerbaijan',
@@ -62,6 +63,7 @@ const Header = ({ title = 'SentinelScan', subtitle = '', activeColor = 'cyber-bl
   const [showProfile, setShowProfile] = useState(false);
   const [userName, setUserName] = useState('ADMIN');
   const [userDetails, setUserDetails] = useState({ email: 'sathish@google.com', country: '', language: '' });
+  const [systemStatus, setSystemStatus] = useState({ trust_score: 100, logs: [], status: 'offline' });
 
   useEffect(() => {
     const storedName = localStorage.getItem('trustlive_username') || 'Sathish Kumar';
@@ -74,6 +76,20 @@ const Header = ({ title = 'SentinelScan', subtitle = '', activeColor = 'cyber-bl
       country: c,
       language: l,
     });
+
+    // Real-time status polling
+    const fetchStatus = async () => {
+      try {
+        const response = await systemService.getStatus();
+        setSystemStatus(response.data);
+      } catch (err) {
+        setSystemStatus(prev => ({ ...prev, status: 'offline' }));
+      }
+    };
+
+    fetchStatus();
+    const interval = setInterval(fetchStatus, 4000);
+    return () => clearInterval(interval);
   }, []);
 
   const handleCountryChange = (e) => {
@@ -148,13 +164,39 @@ const Header = ({ title = 'SentinelScan', subtitle = '', activeColor = 'cyber-bl
           
           <AnimatePresence>
             {showNotifications && (
-              <motion.div initial={{ opacity: 0, y: 10, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.95 }} className="absolute top-12 right-0 w-[300px] bg-black/95 border border-white/10 rounded-xl shadow-2xl backdrop-blur-xl z-50 overflow-hidden text-left ring-1 ring-white/5">
-                <div className="p-3 border-b border-white/10 bg-white/5 text-[10px] font-black uppercase tracking-widest text-gray-400">Tactical Feed Indicators</div>
-                <div className="max-h-[380px] overflow-y-auto p-12 flex flex-col items-center justify-center text-center opacity-20">
-                    <ShieldCheck className="w-16 h-16 mb-6 text-gray-500" />
-                    <div className="text-[11px] font-black uppercase tracking-[0.4em] text-gray-400">Awaiting Incident Data</div>
-                    <div className="text-[9px] font-mono mt-3 uppercase tracking-widest text-gray-600 italic">Matrix stream secure. No active threats.</div>
-                 </div>
+              <motion.div initial={{ opacity: 0, y: 10, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.95 }} className="absolute top-12 right-0 w-[320px] bg-black/95 border border-white/10 rounded-xl shadow-2xl backdrop-blur-xl z-50 overflow-hidden text-left ring-1 ring-white/5">
+                <div className="p-3 border-b border-white/10 bg-white/5 flex justify-between items-center">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Tactical Feed Indicators</span>
+                  <div className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full border ${systemStatus.status === 'online' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-500' : 'bg-rose-500/10 border-rose-500/30 text-rose-500'}`}>
+                    <div className={`w-1 h-1 rounded-full ${systemStatus.status === 'online' ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`} />
+                    <span className="text-[8px] font-black uppercase">{systemStatus.status}</span>
+                  </div>
+                </div>
+                <div className="max-h-[380px] overflow-y-auto p-2 custom-scrollbar">
+                  {systemStatus.logs && systemStatus.logs.length > 0 ? (
+                    <div className="flex flex-col gap-1">
+                      {systemStatus.logs.map((log, i) => (
+                        <div key={i} className="p-3 bg-white/[0.02] hover:bg-white/[0.05] border border-white/5 rounded-lg transition-all group/log">
+                          <div className="flex items-center gap-2 mb-1">
+                            <Activity className="w-3 h-3 text-cyber-blue opacity-50" />
+                            <span className="text-[8px] text-gray-500 font-mono">[{new Date().toLocaleTimeString([], { hour12: false })}]</span>
+                          </div>
+                          <div className="text-[10px] text-gray-300 font-bold leading-relaxed">{log}</div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center p-12 text-center opacity-20">
+                        <AlertCircle className="w-12 h-12 mb-4 text-gray-500" />
+                        <div className="text-[10px] font-black uppercase tracking-[0.4em] text-gray-400">Awaiting Signal</div>
+                        <div className="text-[8px] font-mono mt-2 uppercase tracking-widest text-gray-600 italic">No active incident sequences detected.</div>
+                    </div>
+                  )}
+                </div>
+                <div className="p-3 bg-white/5 border-t border-white/10 flex justify-between items-center">
+                   <span className="text-[9px] text-gray-500 font-black uppercase">Global Trust Level</span>
+                   <span className={`text-[10px] font-black ${systemStatus.trust_score < 50 ? 'text-rose-500' : 'text-emerald-500'}`}>{systemStatus.trust_score}%</span>
+                </div>
               </motion.div>
             )}
           </AnimatePresence>

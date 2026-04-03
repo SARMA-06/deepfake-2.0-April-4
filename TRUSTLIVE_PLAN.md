@@ -10,8 +10,9 @@ The system leverages:
 
 ## Sub-System Architecture
 
-### 1. The Trustlive Dashboard (Frontend)
+### 1. The Dashboard (Frontend)
 Built using **React + Vite** and **Vanilla CSS + Tailwind Utilities**.
+In the `frontend` folder.
 - **Dark Premium Aesthetic**: Neumorphic elements, dynamic glassmorphism panels, dark violet/cyber-blue accents.
 - **Dynamic Micro-Animations**: Employing `framer-motion` for transitions, alert blinkers, and smooth layout changes.
 - **Components**:
@@ -33,7 +34,7 @@ Built using **Python (FastAPI/Flask)** and **PyTorch/HuggingFace** for mock/real
   - Phase 3: Simulated "Takedown" or Route Nulling.
 
 ## Execution Plan
-1. **Scaffolding Environments**: Create `trustlive-dashboard` (Vite) and `trustlive-backend` (Flask + dependencies).
+1. **Scaffolding Environments**: Create `frontend` (Vite) and `backend` (Flask + dependencies).
 2. **Backend API Foundations**: Build the Flask API routes, Trust Engine skeletons, and SOAR execution loops.
 3. **High-Performance UI Design**:
    - Establish `index.css` for custom animations/variables.

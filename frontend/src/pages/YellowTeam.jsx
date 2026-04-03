@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Header from '../components/Header';
+import { analysisService } from '../services/api';
 
 export default function YellowTeam() {
   const navigate = useNavigate();
@@ -33,7 +34,7 @@ export default function YellowTeam() {
   const [filename, setFilename] = useState("");
   const [timelineFrame, setTimelineFrame] = useState(42);
 
-  const handleFileUpload = (e) => {
+  const handleFileUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     
@@ -41,23 +42,28 @@ export default function YellowTeam() {
     setAnalyzing(true);
     setResult(null);
     
-    // Simulate complex forensic analysis
-    setTimeout(() => {
+    try {
+      const response = await analysisService.analyzeFile(file);
+      const data = response.data;
+      
       setResult({
-        accuracy: 94.2,
-        verdict: 'Deepfake Detected',
-        type: 'Generative Adversarial Network (GAN)',
+        accuracy: data.confidence,
+        verdict: data.verdict === 'SYNTHETIC' ? 'Deepfake Detected' : 'Authentic Media',
+        type: data.details || 'Neural Analysis Complete',
         engine: 'Sentinel-F14 Core',
-        scanTime: '1.24s',
+        scanTime: '2.5s',
         anomalies: [
-          { label: 'Artifact Concentration', value: 'High', color: 'text-rose-500' },
-          { label: 'Spatial Inconsistency', value: '0.84', color: 'text-amber-500' },
-          { label: 'Frame Interpolation', value: 'Detected', color: 'text-rose-500' }
+          { label: 'Artifact Concentration', value: data.verdict === 'SYNTHETIC' ? 'High' : 'Low', color: data.verdict === 'SYNTHETIC' ? 'text-rose-500' : 'text-emerald-500' },
+          { label: 'Confidence Score', value: `${data.confidence}%`, color: 'text-amber-500' },
+          { label: 'Binary Integrity', value: 'Validated', color: 'text-emerald-500' }
         ],
         heatmapData: Array.from({ length: 48 }).map(() => Math.random() * 100)
       });
+    } catch (err) {
+      console.error("Analysis failed", err);
+    } finally {
       setAnalyzing(false);
-    }, 2500);
+    }
   };
 
   return (
