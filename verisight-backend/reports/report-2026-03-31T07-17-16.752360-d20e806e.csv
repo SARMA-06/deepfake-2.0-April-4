@@ -1,0 +1,7 @@
+timestamp,2026-03-31T07:17:16.745Z
+sourceUrl,
+realPercentage,48.1
+liveRealPercentage,48.36518182735042
+confidence,96.7
+type,fake
+explanations,"[""Severe temporal jitter found in lower facial region (Mouth)."", ""Lack of consistent micro-expressions and real blood flow (rPPG)."", ""Inconsistent lighting boundaries indicate AI face-swapping.""]"

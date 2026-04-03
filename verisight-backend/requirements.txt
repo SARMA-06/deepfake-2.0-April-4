@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+python-multipart
+pydantic
+opencv-python-headless
+numpy
+pandas
+scikit-learn
+Pillow
+httpx
+motor
+pymongo
+pypdf
+python-docx

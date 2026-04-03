@@ -1,0 +1,74 @@
+{
+  "IN": {
+    "name": "India",
+    "languages": ["en", "hi", "ta", "te", "bn", "mr", "gu", "kn", "ml", "pa", "ur"],
+    "threats": [
+      {
+        "type": "Voice Impersonation Scam",
+        "description": "Family emergency or spoofed calls in regional languages.",
+        "modalities": ["audio"],
+        "keywords": ["urgent transfer", "arrest warrant", "verify pin", "khata block", "paise bhej", "kavalan", "police", "money", "accident", "hospital", "atm card", "otp batao"],
+        "fake_multiplier": 1.4,
+        "advice": "Disconnect immediately. Do not share financial details. Verify with the person via another channel."
+      },
+      {
+        "type": "Banking/Digital Arrest Scam",
+        "description": "Fake officials claiming illegal parcels, customs, or KYC expiration.",
+        "modalities": ["audio", "text"],
+        "keywords": ["fedex", "customs department", "digital arrest", "kyc update", "aadhaar block", "cbi", "supreme court", "trai block", "account suspended"],
+        "fake_multiplier": 1.45,
+        "advice": "Law enforcement or TRAI will never ask for KYC or money over video/audio calls. Cut the call!"
+      }
+    ]
+  },
+  "US": {
+    "name": "United States",
+    "languages": ["en", "es"],
+    "threats": [
+      {
+        "type": "IRS/Gov Impersonation",
+        "description": "Fake official claiming unpaid taxes or warrants.",
+        "modalities": ["audio"],
+        "keywords": ["irs", "taxes owed", "social security", "arrest warrant", "legal action", "pay immediately", "gift card", "federal bureau"],
+        "fake_multiplier": 1.35,
+        "advice": "The IRS will never demand immediate payment over the phone or via gift cards."
+      },
+      {
+        "type": "Election Propaganda Deepfake",
+        "description": "Politician voices synthesized to spread misinformation.",
+        "modalities": ["video", "audio", "text"],
+        "keywords": ["vote", "breaking news", "leaked", "confession", "scandal", "exclusive", "patriot", "endorsement"],
+        "fake_multiplier": 1.30,
+        "advice": "Verify this claim with multiple reputable news sources before sharing."
+      }
+    ]
+  },
+  "EU": {
+    "name": "Europe",
+    "languages": ["en", "fr", "de", "es", "it"],
+    "threats": [
+      {
+        "type": "Tech Support / Bank Scam",
+        "description": "Fake tech support or bank fraud calls.",
+        "modalities": ["audio", "text"],
+        "keywords": ["compromised", "remote access", "anydesk", "teamviewer", "europol", "verify identity", "bank account block"],
+        "fake_multiplier": 1.3,
+        "advice": "Banks and Europol will never ask you to install remote access software."
+      }
+    ]
+  },
+  "AU": {
+    "name": "Australia",
+    "languages": ["en"],
+    "threats": [
+      {
+        "type": "Tax Office / Border Force Scam",
+        "description": "ATO or Border Force impersonation.",
+        "modalities": ["audio", "text"],
+        "keywords": ["ato", "border force", "tax debt", "arrested", "tfn suspended", "unpaid tax", "legal action"],
+        "fake_multiplier": 1.35,
+        "advice": "The ATO will not threaten you with immediate arrest or ask for gift cards."
+      }
+    ]
+  }
+}

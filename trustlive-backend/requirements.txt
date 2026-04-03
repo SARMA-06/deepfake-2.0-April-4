@@ -1,0 +1,8 @@
+flask
+flask-cors
+requests
+numpy
+opencv-python
+scikit-learn
+transformers
+torch
