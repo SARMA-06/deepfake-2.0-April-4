@@ -16,15 +16,18 @@ export const systemService = {
 
 export const analysisService = {
   scanMedia: (data) => apiClient.post('/scan', data),
-  analyzeFile: (file) => {
+  analyzeFile: (file, country = 'GLOBAL') => {
     const formData = new FormData();
     formData.append('file', file);
+    formData.append('country', country);
     return apiClient.post('/analyze_file', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
     });
   },
+  getRegionContext: (country = 'GLOBAL') => apiClient.get(`/region_context?country=${encodeURIComponent(country)}`),
+  getRiskScore: (score, verdict) => apiClient.post('/risk_score', { score, verdict }),
 };
 
 export default apiClient;

@@ -1,185 +1,359 @@
-import React, { useRef } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  UploadCloud, 
-  Monitor, 
-  MessageSquare, 
-  Activity, 
-  Zap, 
-  PhoneCall 
+import {
+  UploadCloud, Monitor, MessageSquare,
+  Activity, Zap, PhoneCall,
+  Users, HardDrive, CheckCircle, Radio, ArrowRight,
 } from 'lucide-react';
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import Header from '../components/Header';
 
-const TopStats = () => (
-  <div className="flex flex-col justify-center items-center py-8 mb-4 mt-4 relative">
-    <div className="text-center px-12 z-10 flex flex-col items-center">
-      <h1 className="text-[5.5rem] font-black tracking-tighter mb-4 bg-clip-text text-transparent bg-gradient-to-b from-white via-indigo-50 to-[#6b8cce] filter drop-shadow-[0_5px_5px_rgba(0,0,0,0.5)]">
-        Sentinel<span className="text-transparent bg-clip-text bg-gradient-to-b from-cyan-300 to-blue-600">Scan</span>
-      </h1>
-      <div className="px-8 py-2.5 rounded-lg bg-black/60 border border-cyber-blue/20 backdrop-blur-md shadow-[0_0_20px_rgba(0,180,216,0.1)] mb-8">
-        <p className="text-sm tracking-[0.4em] text-cyan-300 uppercase font-medium">Real-Time AI Threat Intelligence Command</p>
+/* ─── Background ─────────────────────────────────────────── */
+const GridBackground = () => (
+  <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 120% 80% at 50% 0%, #0c1128 0%, #020409 70%)' }} />
+    <svg className="absolute inset-0 w-full h-full opacity-[0.05]" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="pg" width="56" height="56" patternUnits="userSpaceOnUse">
+          <path d="M 56 0 L 0 0 0 56" fill="none" stroke="#00b4d8" strokeWidth="0.5" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#pg)" />
+    </svg>
+    <div className="absolute top-0 left-1/3 w-[700px] h-[500px] rounded-full blur-[160px] opacity-[0.07]" style={{ background: '#7c3aed' }} />
+    <div className="absolute bottom-0 right-1/4 w-[500px] h-[400px] rounded-full blur-[140px] opacity-[0.06]" style={{ background: '#00b4d8' }} />
+  </div>
+);
+
+/* ─── Live ticker ─────────────────────────────────────────── */
+const LiveTicker = () => {
+  const [tick, setTick] = useState(0);
+  useEffect(() => { const id = setInterval(() => setTick(t => t + 1), 2500); return () => clearInterval(id); }, []);
+  const items = ['GLOBAL_NEXUS: ACTIVE', 'THREAT_SCAN: RUNNING', 'AI_MODELS: LOADED', 'SOAR_READY: TRUE'];
+  return (
+    <div className="flex items-center gap-2 overflow-hidden">
+      <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse flex-shrink-0" />
+      <AnimatePresence mode="wait">
+        <motion.span key={tick} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }}
+          transition={{ duration: 0.3 }}
+          className="text-[9px] font-mono text-emerald-400 uppercase tracking-[0.3em] whitespace-nowrap"
+        >{items[tick % items.length]}</motion.span>
+      </AnimatePresence>
+    </div>
+  );
+};
+
+/* ─── Hero title ─────────────────────────────────────────── */
+const HeroTitle = () => (
+  <div className="w-full flex flex-col lg:flex-row items-start lg:items-end justify-between gap-6 py-10 px-2 border-b border-white/5 mb-12">
+    <div>
+      <div className="flex items-center gap-3 mb-5">
+        <div className="px-3 py-1 rounded-full border border-cyber-blue/30 bg-cyber-blue/5 flex items-center gap-2">
+          <Radio className="w-3 h-3 text-cyber-blue" />
+          <span className="text-[9px] font-black uppercase tracking-[0.4em] text-cyber-blue">Command Center</span>
+        </div>
+        <div className="h-px w-16 bg-gradient-to-r from-cyber-blue/40 to-transparent" />
+        <LiveTicker />
       </div>
+      <h1 className="text-[4.5rem] md:text-[6rem] font-black tracking-tighter leading-none mb-3 select-none">
+        <span className="bg-clip-text text-transparent bg-gradient-to-b from-white via-slate-100 to-slate-400">Sentinel</span>
+        <span className="bg-clip-text text-transparent bg-gradient-to-b from-cyan-300 to-blue-600">Scan</span>
+      </h1>
+      <div className="flex items-center gap-3">
+        <div className="h-px w-8 bg-white/20" />
+        <p className="text-[11px] tracking-[0.5em] text-gray-500 uppercase font-bold">Real-Time AI Threat Intelligence Command</p>
+      </div>
+    </div>
+    <div className="flex items-center gap-6 flex-shrink-0">
+      {[
+        { label: 'Teams Online', value: '3 / 3', color: '#10b981' },
+        { label: 'AI Models', value: '12 Active', color: '#a78bfa' },
+        { label: 'Uptime', value: '99.97%', color: '#00b4d8' },
+      ].map((s, i) => (
+        <div key={i} className="text-right">
+          <div className="text-xl font-black" style={{ color: s.color }}>{s.value}</div>
+          <div className="text-[9px] text-gray-500 uppercase tracking-widest font-bold">{s.label}</div>
+        </div>
+      ))}
     </div>
   </div>
 );
 
-const TeamPanel = ({ title, subtitle, icon: Icon, color, path, actionText, actionIcon: ActionIcon, isCenter = false, points = [] }) => {
+/* ─── Decorative 3D shape (top-right of card) ───────────── */
+const DecorShape = ({ accent, glow }) => (
+  <div className="absolute top-0 right-0 w-40 h-40 overflow-hidden rounded-tr-2xl pointer-events-none">
+    {/* Large rotated square */}
+    <div
+      className="absolute"
+      style={{
+        width: 110, height: 110,
+        top: -30, right: -30,
+        background: `linear-gradient(135deg, ${accent}22, ${accent}08, transparent)`,
+        border: `1px solid ${accent}30`,
+        borderRadius: 20,
+        transform: 'rotate(20deg)',
+        boxShadow: `0 0 40px ${glow}`,
+      }}
+    />
+    {/* Smaller inner square */}
+    <div
+      className="absolute"
+      style={{
+        width: 70, height: 70,
+        top: 5, right: 5,
+        background: `linear-gradient(135deg, ${accent}18, transparent)`,
+        border: `1px solid ${accent}25`,
+        borderRadius: 14,
+        transform: 'rotate(15deg)',
+      }}
+    />
+    {/* Tiny accent square */}
+    <div
+      className="absolute"
+      style={{
+        width: 30, height: 30,
+        top: 28, right: 28,
+        background: `linear-gradient(135deg, ${accent}40, ${accent}15)`,
+        borderRadius: 8,
+        transform: 'rotate(10deg)',
+        boxShadow: `0 0 20px ${glow}`,
+      }}
+    />
+  </div>
+);
+
+/* ─── Card configs ───────────────────────────────────────── */
+const CARDS = {
+  'amber-500': {
+    accent: '#f59e0b',
+    glow: 'rgba(245,158,11,0.3)',
+    glowSoft: 'rgba(245,158,11,0.1)',
+    cardBg: 'linear-gradient(160deg,#111008 0%,#080603 100%)',
+    iconBg: 'linear-gradient(135deg,#3a2800,#111000)',
+    btn: 'outline',
+    btnColor: '#f59e0b',
+    stat1: { icon: Users, label: '3 analysts available' },
+    stat2: { icon: HardDrive, label: '500GB evidence storage' },
+    includes: null,
+    badge: null,
+    features: [
+      { text: 'Deepfake Video Analysis', pill: null },
+      { text: 'Metadata & Origin Tracking', pill: null },
+      { text: 'Frame-by-Frame Audit', pill: null },
+    ],
+  },
+  'white': {
+    accent: '#a78bfa',
+    glow: 'rgba(139,92,246,0.45)',
+    glowSoft: 'rgba(139,92,246,0.15)',
+    cardBg: 'linear-gradient(160deg,#1e1340 0%,#120c2a 50%,#07040f 100%)',
+    iconBg: 'linear-gradient(135deg,#4c1d95,#1e0f43)',
+    btn: 'solid',
+    btnColor: '#7c3aed',
+    stat1: { icon: Users, label: '6 analysts available' },
+    stat2: { icon: HardDrive, label: '2TB live stream buffer' },
+    includes: 'YELLOW TEAM +',
+    badge: 'Most Powerful',
+    features: [
+      { text: 'Real-Time Desktop Monitoring', pill: 'AI-based' },
+      { text: 'Neural Authenticity Scan', pill: null },
+      { text: 'Immediate Threat Isolation', pill: null },
+    ],
+  },
+  'cyber-blue': {
+    accent: '#00b4d8',
+    glow: 'rgba(0,180,216,0.3)',
+    glowSoft: 'rgba(0,180,216,0.1)',
+    cardBg: 'linear-gradient(160deg,#050e14 0%,#030a0d 100%)',
+    iconBg: 'linear-gradient(135deg,#003d4d,#010d11)',
+    btn: 'outline',
+    btnColor: '#00b4d8',
+    stat1: { icon: Users, label: 'Unlimited detections' },
+    stat2: { icon: HardDrive, label: '1TB+ audio archive' },
+    includes: 'YELLOW + WHITE +',
+    badge: null,
+    features: [
+      { text: 'Voice Clone Detection', pill: null },
+      { text: 'Synthetic Speech Analysis', pill: 'AI-based' },
+      { text: 'Plagiarism Checker (Text & Audio)', pill: null },
+    ],
+  },
+};
+
+/* ─── TeamPanel ──────────────────────────────────────────── */
+const TeamPanel = ({ title, subtitle, icon: Icon, color, path, actionText, actionIcon: ActionIcon, isCenter = false }) => {
   const navigate = useNavigate();
-  
-  const borderStyle = isCenter 
-    ? { borderImage: 'linear-gradient(to right, #f59e0b, #ffffff, #00b4d8) 1' }
-    : {};
+  const cfg = CARDS[color] || CARDS['white'];
 
   return (
-    <motion.div 
-      onClick={() => navigate(path)} 
-      whileHover={{ y: -10, scale: 1.02 }}
-      className={`flex-1 flex flex-col bg-black/60 backdrop-blur-[40px] ${isCenter ? 'border-2' : 'border'} border-white/10 group cursor-pointer relative overflow-hidden transition-all duration-500 hover:shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)]`}
-      style={borderStyle}
+    <motion.div
+      onClick={() => navigate(path)}
+      initial={{ opacity: 0, y: 50 }}
+      animate={{ opacity: 1, y: isCenter ? -18 : 0 }}
+      transition={{ type: 'spring', stiffness: 180, damping: 22, delay: isCenter ? 0.1 : 0 }}
+      whileHover={{ y: isCenter ? -26 : -10, scale: 1.02 }}
+      style={{ flex: 1, cursor: 'pointer', position: 'relative', zIndex: isCenter ? 10 : 1 }}
     >
-      <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[url('https://grainy-gradients.vercel.app/noise.svg')] blend-overlay" />
-      <div className={`absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-${color} to-transparent opacity-30 group-hover:opacity-100 transition-opacity duration-500`} />
+      {/* Glow behind card */}
+      <div
+        className="absolute inset-0 rounded-2xl pointer-events-none"
+        style={{
+          background: `radial-gradient(ellipse at 50% -10%, ${cfg.glow}, transparent 70%)`,
+          filter: 'blur(20px)',
+          transform: 'scale(1.05)',
+        }}
+      />
 
-      <div className="p-10 flex flex-col h-full items-center text-center relative z-10">
-        <div className={`w-20 h-20 rounded-2xl border border-white/10 bg-white/[0.03] flex items-center justify-center text-${color} mb-8 group-hover:scale-110 group-hover:bg-${color}/10 transition-all duration-700 shadow-[0_0_40px_rgba(0,0,0,0.3)] relative`}>
-           <Icon className="w-10 h-10" />
-           {isCenter && <div className="absolute inset-0 rounded-2xl bg-white/5 animate-pulse" />}
+      <div
+        className="relative flex flex-col h-full rounded-2xl overflow-hidden transition-all duration-500"
+        style={{
+          background: cfg.cardBg,
+          border: `1px solid ${isCenter ? cfg.accent + '44' : 'rgba(255,255,255,0.07)'}`,
+          boxShadow: isCenter
+            ? `0 0 60px -10px ${cfg.glow}, 0 30px 80px -20px ${cfg.glow}`
+            : '0 4px 30px rgba(0,0,0,0.6)',
+        }}
+      >
+        {/* ── Decorative 3D shape top-right ── */}
+        <DecorShape accent={cfg.accent} glow={cfg.glow} />
+
+        {/* ── Badge top-right ── */}
+        {cfg.badge && (
+          <div
+            className="absolute top-4 right-4 z-20 text-[9px] font-black uppercase tracking-widest px-3 py-1 rounded-full"
+            style={{ background: cfg.accent, color: '#000' }}
+          >
+            {cfg.badge}
+          </div>
+        )}
+
+        {/* ── Card content ── */}
+        <div className="relative z-10 flex flex-col h-full p-6">
+          {/* ── Icon circle ── */}
+          <div
+            className="w-14 h-14 rounded-full flex items-center justify-center mb-5 relative flex-shrink-0"
+            style={{
+              background: cfg.iconBg,
+              border: `1px solid ${cfg.accent}44`,
+              boxShadow: `0 0 24px ${cfg.glowSoft}`,
+            }}
+          >
+            <Icon className="w-7 h-7" style={{ color: cfg.accent }} />
+            {isCenter && (
+              <motion.div
+                animate={{ scale: [1, 1.8, 1], opacity: [0.4, 0, 0.4] }}
+                transition={{ duration: 2.5, repeat: Infinity }}
+                className="absolute inset-0 rounded-full"
+                style={{ background: cfg.glow }}
+              />
+            )}
+          </div>
+
+          {/* ── Title & desc ── */}
+          <h2 className="text-2xl font-bold text-white mb-2 leading-tight">{title}</h2>
+          <p className="text-sm text-gray-400 mb-5 leading-relaxed">{subtitle}. Advanced threat detection and real-time AI analysis.</p>
+
+          {/* ── Action button ── */}
+          {cfg.btn === 'solid' ? (
+            <motion.button
+              whileTap={{ scale: 0.97 }}
+              className="w-full py-3.5 rounded-xl font-bold text-sm mb-5 relative overflow-hidden group/btn transition-all duration-300"
+              style={{ background: cfg.btnColor, color: '#fff' }}
+              onMouseEnter={e => { e.currentTarget.style.boxShadow = `0 0 30px ${cfg.glow}`; e.currentTarget.style.filter = 'brightness(1.1)'; }}
+              onMouseLeave={e => { e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.filter = 'brightness(1)'; }}
+            >
+              <div className="absolute inset-0 bg-white/20 translate-x-[-110%] group-hover/btn:translate-x-[110%] transition-transform duration-500" />
+              <span className="relative">{actionText}</span>
+            </motion.button>
+          ) : (
+            <motion.button
+              whileTap={{ scale: 0.97 }}
+              className="w-full py-3.5 rounded-xl font-bold text-sm mb-5 transition-all duration-300"
+              style={{
+                background: 'transparent',
+                border: `1px solid ${cfg.accent}55`,
+                color: cfg.btnColor,
+              }}
+              onMouseEnter={e => { e.currentTarget.style.background = cfg.glowSoft; e.currentTarget.style.borderColor = cfg.accent; e.currentTarget.style.boxShadow = `0 0 20px ${cfg.glow}`; }}
+              onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = `${cfg.accent}55`; e.currentTarget.style.boxShadow = 'none'; }}
+            >
+              {actionText}
+            </motion.button>
+          )}
+
+          {/* ── Stat rows ── */}
+          <div className="flex flex-col gap-2.5 mb-5">
+            <div className="flex items-center gap-2.5">
+              <cfg.stat1.icon className="w-4 h-4 flex-shrink-0" style={{ color: cfg.accent, opacity: 0.7 }} />
+              <span className="text-sm text-gray-300">{cfg.stat1.label}</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <cfg.stat2.icon className="w-4 h-4 flex-shrink-0" style={{ color: cfg.accent, opacity: 0.7 }} />
+              <span className="text-sm text-gray-300">{cfg.stat2.label}</span>
+            </div>
+          </div>
+
+          {/* ── Includes label ── */}
+          {cfg.includes && (
+            <div
+              className="text-[8px] font-black uppercase tracking-[0.3em] mb-4 pb-4"
+              style={{
+                color: cfg.accent,
+                opacity: 0.5,
+                borderBottom: `1px solid ${cfg.accent}22`,
+              }}
+            >
+              {cfg.includes}
+            </div>
+          )}
+          {!cfg.includes && (
+            <div
+              className="mb-4 pb-4"
+              style={{ borderBottom: `1px solid rgba(255,255,255,0.05)` }}
+            />
+          )}
+
+          {/* ── Feature list ── */}
+          <div className="flex flex-col gap-3 flex-1">
+            {CARDS[color]?.features.map((f, i) => (
+              <div key={i} className="flex items-center gap-2.5">
+                <CheckCircle className="w-4 h-4 flex-shrink-0" style={{ color: cfg.accent }} />
+                <span className="text-sm text-gray-300">{f.text}</span>
+                {f.pill && (
+                  <span
+                    className="text-[8px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full ml-1"
+                    style={{ background: cfg.glowSoft, color: cfg.accent, border: `1px solid ${cfg.accent}33` }}
+                  >
+                    {f.pill}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
-        
-        <h2 className={`text-3xl font-black ${isCenter ? 'text-white' : `text-${color}`} tracking-[0.3em] mb-2 uppercase drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]`}>
-          {title}
-        </h2>
-        <p className="text-[10px] text-gray-500 font-mono uppercase tracking-[0.4em] mb-6 opacity-60 font-black whitespace-nowrap">
-          {subtitle}
-        </p>
-
-        {/* Tactical Point Description */}
-        <div className="flex flex-col gap-3 mb-8 w-full">
-           {points.map((pt, i) => (
-             <div key={i} className="flex items-center gap-3 text-left">
-                <div className={`w-1 h-1 rounded-full bg-${color} opacity-50`} />
-                <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{pt}</span>
-             </div>
-           ))}
-        </div>
-
-        <motion.div 
-          whileTap={{ scale: 0.95 }}
-          className={`mt-auto w-full py-4 rounded-xl border border-white/10 bg-white/[0.03] group-hover:bg-${color} group-hover:text-black group-hover:border-transparent transition-all duration-500 flex items-center justify-center gap-3 group-hover:shadow-[0_0_40px_rgba(255,255,255,0.15)]`}
-        >
-           <span className="text-[9px] font-black uppercase tracking-[0.3em]">{actionText}</span>
-           <ActionIcon className="w-5 h-5" />
-        </motion.div>
       </div>
     </motion.div>
   );
 };
 
+/* ─── Dashboard Page ──────────────────────────────────────── */
 export default function Dashboard() {
-  const containerRef = useRef(null);
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  // Smooth the mouse movement
-  const smoothX = useSpring(mouseX, { stiffness: 100, damping: 20 });
-  const smoothY = useSpring(mouseY, { stiffness: 100, damping: 20 });
-
-  const handleMouseMove = ({ currentTarget, clientX, clientY }) => {
-    const { left, top } = currentTarget.getBoundingClientRect();
-    mouseX.set(clientX - left);
-    mouseY.set(clientY - top);
-  };
-
-  // Dynamic Background Spotlight Gradient
-  const background = useTransform(
-    [smoothX, smoothY],
-    ([x, y]) => {
-      // Calculate color based on X position to implement the Yellow -> White -> Blue blend
-      // container width is roughly 1500px. 
-      // Left (0-500): Red/Amber | Mid (500-1000): White | Right (1000-1500): Blue
-      const percent = (x / 1500) * 100;
-      let spotColor = "#ffffff";
-      if (percent < 40) spotColor = "rgba(245, 158, 11, 0.4)"; // Amber
-      else if (percent > 60) spotColor = "rgba(0, 180, 216, 0.4)"; // Blue
-      else spotColor = "rgba(255, 255, 255, 0.4)"; // White
-
-      return `radial-gradient(1000px circle at ${x}px ${y}px, ${spotColor}, transparent 60%)`;
-    }
-  );
-
   return (
     <div className="min-h-screen bg-[#02040a] text-white flex flex-col overflow-hidden relative">
-      {/* Mesh Grid Pattern */}
-      <div className="fixed inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.02] z-0 pointer-events-none" />
-      <div className="fixed inset-0 bg-[#02040a] z-0" style={{ backgroundImage: 'radial-gradient(circle at 50% 50%, #1a1e2e 0%, #02040a 100%)' }} />
-
+      <GridBackground />
       <div className="relative z-10 flex flex-col min-h-screen">
         <Header />
-        
-        <main className="flex-1 p-8 max-w-[1700px] mx-auto w-full flex flex-col">
-          <TopStats />
-          
-          {/* Main Integrated Matrix */}
-          <div 
-            ref={containerRef}
-            onMouseMove={handleMouseMove}
-            className="flex gap-4 items-stretch justify-center mt-4 relative group/matrix"
-          >
-            {/* Spectral Spotlight Layer */}
-            <motion.div 
-              className="absolute inset-0 pointer-events-none z-0 transition-opacity duration-500 opacity-0 group-hover/matrix:opacity-100"
-              style={{ background }}
-            />
-
-            <TeamPanel 
-               title="Yellow Team" 
-               subtitle="Forensic Diagnostic facility" 
-               icon={UploadCloud} 
-               color="amber-500" 
-               path="/yellow-team" 
-               actionText="Enter Facility" 
-               actionIcon={Activity} 
-               points={[
-                 "Deepfake Video Analysis",
-                 "Metadata & Origin Tracking",
-                 "Frame-by-Frame Audit"
-               ]}
-            />
-            <TeamPanel 
-               title="White Team" 
-               subtitle="Live Desktop vision terminal" 
-               icon={Monitor} 
-               color="white" 
-               path="/white-team" 
-               actionText="Initialize Scan" 
-               actionIcon={Zap} 
-               isCenter
-               points={[
-                 "Real-Time Desktop Monitoring",
-                 "Neural Authenticity Scan",
-                 "Immediate Threat Isolation"
-               ]}
-            />
-            <TeamPanel 
-               title="Blue Team" 
-               subtitle="Acoustic & text Interceptor" 
-               icon={MessageSquare} 
-               color="cyber-blue" 
-               path="/blue-team" 
-               actionText="Connect Terminal" 
-               actionIcon={PhoneCall} 
-               points={[
-                 "Voice Clone Detection",
-                 "Synthetic Speech Analysis",
-                 "Plagiarism Checker (Text & Audio)"
-               ]}
-            />
+        <main className="flex-1 px-6 md:px-12 max-w-[1700px] mx-auto w-full flex flex-col">
+          <HeroTitle />
+          {/* Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pb-12 items-start">
+            <TeamPanel title="Yellow Team" subtitle="Forensic Diagnostic Facility" icon={UploadCloud} color="amber-500" path="/yellow-team" actionText="Enter Facility" actionIcon={Activity} />
+            <TeamPanel title="White Team" subtitle="Live Desktop Vision Terminal" icon={Monitor} color="white" path="/white-team" actionText="Initialize Scan" actionIcon={Zap} isCenter />
+            <TeamPanel title="Blue Team" subtitle="Acoustic & Text Interceptor" icon={MessageSquare} color="cyber-blue" path="/blue-team" actionText="Connect Terminal" actionIcon={PhoneCall} />
           </div>
         </main>
-        
-        <footer className="p-8 text-center opacity-20 text-[9px] font-mono tracking-[1em] uppercase pointer-events-none">
-           SENTINELSCAN FORENSIC TERMINAL [MATRIX MODE ACTIVE]
+        <footer className="py-6 text-center opacity-10 text-[9px] font-mono tracking-[1.5em] uppercase border-t border-white/5">
+          SENTINELSCAN FORENSIC TERMINAL [MATRIX MODE ACTIVE]
         </footer>
       </div>
     </div>

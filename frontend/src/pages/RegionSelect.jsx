@@ -63,11 +63,24 @@ export default function RegionSelect() {
   ];
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#02040a] flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Globe Background */}
+      <div
+        className="fixed inset-0 z-0 opacity-40 blur-[1px]"
+        style={{
+          backgroundImage: 'url("/images/nasa.jpg")',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          filter: 'grayscale(20%) contrast(110%) brightness(0.6)'
+        }}
+      />
+      {/* Gradient Overlays */}
+      <div className="fixed inset-0 z-0 bg-gradient-to-b from-black via-transparent to-black" />
+      <div className="fixed inset-0 z-0 bg-[radial-gradient(circle_at_20%_50%,rgba(0,180,216,0.1),transparent_70%)]" />
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="glass-panel w-full max-w-lg p-8 relative overflow-hidden"
+        className="glass-panel w-full max-w-lg p-8 relative z-10 overflow-hidden"
       >
         <div className="flex flex-col items-center mb-8">
           <div className="p-3 bg-cyber-blue/20 rounded-2xl glass-pill mb-4 glow">
